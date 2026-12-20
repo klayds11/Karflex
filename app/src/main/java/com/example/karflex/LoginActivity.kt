@@ -43,6 +43,7 @@ class LoginActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         dbHelper = DatabaseHelper(this)
+        dbHelper.ensureDefaultUser()
 
         binding.btnLogin.setOnClickListener {
             performLogin()
