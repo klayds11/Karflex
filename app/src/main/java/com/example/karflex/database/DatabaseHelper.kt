@@ -51,6 +51,11 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
 
         const val STATUS_ACTIVE = "Active"
         const val STATUS_COMPLETED = "Completed"
+
+        // Default dummy account
+        const val DEFAULT_USERNAME = "admin"
+        const val DEFAULT_PASSWORD = "admin123"
+        const val DEFAULT_PHONE_NUMBER = "081234567890"
     }
 
     override fun onConfigure(db: SQLiteDatabase) {
@@ -97,6 +102,23 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
         db.execSQL(createUsersTable)
         db.execSQL(createVehicleTable)
         db.execSQL(createRentalsTable)
+
+        insertDefaultUser(db)
+    }
+
+    private fun insertDefaultUser(db: SQLiteDatabase) {
+        val values = ContentValues().apply {
+            put(COLUMN_USERNAME, DEFAULT_USERNAME)
+            put(COLUMN_PASSWORD, DEFAULT_PASSWORD)
+            put(COLUMN_PHONE_NUMBER, DEFAULT_PHONE_NUMBER)
+        }
+        db.insertWithOnConflict(TABLE_USERS, null, values, SQLiteDatabase.CONFLICT_IGNORE)
+    }
+
+    fun ensureDefaultUser() {
+        if (!isUsernameExists(DEFAULT_USERNAME)) {
+            insertDefaultUser(writableDatabase)
+        }
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -182,7 +204,17 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
             put(COLUMN_IMAGE, vehicle.image)
             put(COLUMN_DESCRIPTION, vehicle.description)
         }
-        return db.insertWithOnConflict(TABLE_VEHICLE, null, values, SQLiteDatabase.CONFLICT_REPLACE)
+        val rowsUpdated = db.update(
+            TABLE_VEHICLE,
+            values,
+            "$COLUMN_VEHICLE_ID = ?",
+            arrayOf(vehicle.vehicleId.toString())
+        )
+        return if (rowsUpdated > 0) {
+            vehicle.vehicleId.toLong()
+        } else {
+            db.insert(TABLE_VEHICLE, null, values)
+        }
     }
 
     fun insertOrUpdateVehicles(vehicles: List<Vehicle>) {

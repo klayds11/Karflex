@@ -43,6 +43,7 @@ class LoginActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         dbHelper = DatabaseHelper(this)
+        dbHelper.ensureDefaultUser()
 
         binding.btnLogin.setOnClickListener {
             performLogin()
@@ -79,7 +80,7 @@ class LoginActivity : AppCompatActivity() {
         pendingOtp = otpCode
 
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
-            sendOtpAndNavigate(user, otpCode)
+            sendOtpAndNavigate(user, otpCode, isSmsPermissionGranted = true)
         } else {
             ActivityCompat.requestPermissions(
                 this,
@@ -89,18 +90,19 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
-    private fun sendOtpAndNavigate(user: User, otpCode: String) {
-        if (user.phoneNumber.isNotEmpty()) {
+    private fun sendOtpAndNavigate(user: User, otpCode: String, isSmsPermissionGranted: Boolean) {
+        if (isSmsPermissionGranted && user.phoneNumber.isNotEmpty()) {
             sendOtpSms(user.phoneNumber, otpCode)
         }
 
         // Display Toast & Log fallback for testing on emulator
         Log.d(TAG, "Generated OTP Code for ${user.username}: $otpCode")
-        Toast.makeText(
-            this,
-            "OTP dikirim ke ${user.phoneNumber}\n(Kode OTP Demo: $otpCode)",
-            Toast.LENGTH_LONG
-        ).show()
+        val toastMessage = if (isSmsPermissionGranted) {
+            "OTP dikirim ke ${user.phoneNumber}\n(Kode OTP Demo: $otpCode)"
+        } else {
+            "Izin SMS ditolak. Gunakan kode OTP demo: $otpCode"
+        }
+        Toast.makeText(this, toastMessage, Toast.LENGTH_LONG).show()
 
         val intent = Intent(this, OtpActivity::class.java).apply {
             putExtra(OtpActivity.EXTRA_OTP, otpCode)
@@ -113,10 +115,11 @@ class LoginActivity : AppCompatActivity() {
 
     private fun sendOtpSms(phoneNumber: String, otpCode: String) {
         try {
-            val smsManager = getSystemService(SmsManager::class.java)
             val message = "Kode OTP KarFlex Anda adalah: $otpCode"
-            smsManager.sendTextMessage(phoneNumber, null, message, null, null)
-            Log.d(TAG, "SMS successfully sent to $phoneNumber")
+            getSystemService(SmsManager::class.java)
+                ?.sendTextMessage(phoneNumber, null, message, null, null)
+                ?.also { Log.d(TAG, "SMS successfully sent to $phoneNumber") }
+                ?: Log.w(TAG, "SmsManager tidak tersedia pada perangkat ini")
         } catch (e: Exception) {
             Log.e(TAG, "Gagal mengirim SMS: ${e.message}")
         }
@@ -132,7 +135,8 @@ class LoginActivity : AppCompatActivity() {
             val user = pendingUser
             val otp = pendingOtp
             if (user != null && otp.isNotEmpty()) {
-                sendOtpAndNavigate(user, otp)
+                val isGranted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+                sendOtpAndNavigate(user, otp, isSmsPermissionGranted = isGranted)
             }
         }
     }

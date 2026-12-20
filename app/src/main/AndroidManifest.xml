@@ -24,7 +24,7 @@
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="YOUR_MAPS_API_KEY" />
+            android:value="AIzaSyDij3w6_cBsHu6ndVBsUYEkVUb5u6ntckE" />
 
         <activity
             android:name=".LoginActivity"
@@ -64,11 +64,6 @@
 
         <activity
             android:name=".LocationActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-
-        <activity
-            android:name=".MainActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
     </application>
