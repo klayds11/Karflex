@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -71,16 +72,30 @@ class MyRentalFragment : Fragment() {
     }
 
     private fun showUpdateDurationDialog(item: RentalWithVehicle) {
+        val density = resources.displayMetrics.density
+        val horizontalMargin = (20 * density).toInt()
+        val verticalMargin = (8 * density).toInt()
+
         val input = EditText(requireContext()).apply {
             inputType = InputType.TYPE_CLASS_NUMBER
             hint = "Masukkan durasi baru (hari)"
             setText(item.rental.duration.toString())
+            layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                setMargins(horizontalMargin, verticalMargin, horizontalMargin, verticalMargin)
+            }
+        }
+
+        val container = FrameLayout(requireContext()).apply {
+            addView(input)
         }
 
         AlertDialog.Builder(requireContext())
             .setTitle("Update Durasi Rental")
             .setMessage("Ubah durasi sewa untuk ${item.vehicle.modelName}:")
-            .setView(input)
+            .setView(container)
             .setPositiveButton("Simpan") { dialog, _ ->
                 val newDurationText = input.text.toString().trim()
                 val newDuration = newDurationText.toIntOrNull()

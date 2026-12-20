@@ -1,6 +1,5 @@
 package com.example.karflex
 
-import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -49,6 +48,11 @@ class RegisterActivity : AppCompatActivity() {
             return
         }
 
+        if (!phoneNumber.all { it.isDigit() }) {
+            Toast.makeText(this, "Nomor telepon hanya boleh berisi angka!", Toast.LENGTH_SHORT).show()
+            return
+        }
+
         if (phoneNumber.length < 10) {
             Toast.makeText(this, "Panjang nomor telepon minimal 10 digit!", Toast.LENGTH_SHORT).show()
             return
@@ -63,7 +67,6 @@ class RegisterActivity : AppCompatActivity() {
         val result = dbHelper.registerUser(newUser)
         if (result != -1L) {
             Toast.makeText(this, "Registrasi berhasil! Silakan login.", Toast.LENGTH_SHORT).show()
-            startActivity(Intent(this, LoginActivity::class.java))
             finish()
         } else {
             Toast.makeText(this, "Registrasi gagal, silakan coba lagi.", Toast.LENGTH_SHORT).show()

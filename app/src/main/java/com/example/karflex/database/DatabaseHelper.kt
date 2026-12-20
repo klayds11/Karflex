@@ -182,7 +182,17 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
             put(COLUMN_IMAGE, vehicle.image)
             put(COLUMN_DESCRIPTION, vehicle.description)
         }
-        return db.insertWithOnConflict(TABLE_VEHICLE, null, values, SQLiteDatabase.CONFLICT_REPLACE)
+        val rowsUpdated = db.update(
+            TABLE_VEHICLE,
+            values,
+            "$COLUMN_VEHICLE_ID = ?",
+            arrayOf(vehicle.vehicleId.toString())
+        )
+        return if (rowsUpdated > 0) {
+            vehicle.vehicleId.toLong()
+        } else {
+            db.insert(TABLE_VEHICLE, null, values)
+        }
     }
 
     fun insertOrUpdateVehicles(vehicles: List<Vehicle>) {

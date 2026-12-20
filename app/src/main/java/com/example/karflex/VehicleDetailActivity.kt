@@ -121,11 +121,20 @@ class VehicleDetailActivity : AppCompatActivity() {
             return
         }
 
+        if (dbHelper.isVehicleActive(vehicleId)) {
+            Toast.makeText(this, "Kendaraan ini sedang disewa!", Toast.LENGTH_SHORT).show()
+            binding.layoutRentForm.visibility = View.GONE
+            binding.tvRentedStatus.visibility = View.VISIBLE
+            return
+        }
+
+        binding.btnRent.isEnabled = false
         val result = dbHelper.insertRental(vehicleId, userId, duration)
         if (result != -1L) {
             Toast.makeText(this, "Transaksi sewa berhasil diproses!", Toast.LENGTH_SHORT).show()
             finish()
         } else {
+            binding.btnRent.isEnabled = true
             Toast.makeText(this, "Gagal memproses transaksi sewa.", Toast.LENGTH_SHORT).show()
         }
     }
